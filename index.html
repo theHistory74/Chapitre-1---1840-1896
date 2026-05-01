@@ -733,7 +733,9 @@
   function saveState() {
     try {
       storageSet(STORAGE_KEY, JSON.stringify({ pool:pool, idx:idx, score:score, answered:answered,
-        finished:finished, playerName:playerName, explanationViewed:explanationViewed, savedAt:Date.now() }));
+        finished:finished, playerName:playerName, explanationViewed:explanationViewed,
+        remainingQueue:remainingQueue, cumulativeCorrect:cumulativeCorrect,
+        cumulativeAsked:cumulativeAsked, seriesCount:seriesCount, savedAt:Date.now() }));
     } catch(e) {}
   }
   function loadState() {
@@ -898,9 +900,19 @@
         pool = state.pool; idx = state.idx; score = state.score;
         answered = state.answered; finished = state.finished;
         explanationViewed = !!state.explanationViewed;
+        remainingQueue = Array.isArray(state.remainingQueue) ? state.remainingQueue : [];
+        cumulativeCorrect = state.cumulativeCorrect || 0;
+        cumulativeAsked = state.cumulativeAsked || 0;
+        seriesCount = state.seriesCount || 0;
         $('resumeOverlay').classList.remove('show');
-        if (finished) { showResult(); }
-        else { $('qCard').style.display=''; $('options').style.display=''; $('resultScreen').classList.remove('show'); renderQ(); }
+        if (remainingQueue.length === 0 && !finished) { remainingQueue = shuffle(questions.slice()); }
+        if (finished) { 
+          var rem2=remainingQueue.length;
+          $('qCard').style.display='none'; $('options').style.display='none';
+          $('resultScreen').classList.add('show');
+          if(rem2>0){$('moreBtn').textContent=rem2>=QUIZ_SIZE?'10 autres questions →':'Dernières '+rem2+' questions →';$('moreBtn').className='btn secondary visible';}
+          $('nextBtn').textContent='🔄 Recommencer depuis le début';$('nextBtn').className='btn primary visible';
+        } else { $('qCard').style.display=''; $('options').style.display=''; $('resultScreen').classList.remove('show'); renderQ(); }
       };
       $('resumeRestartBtn').onclick = function() {
         clearState(); playerName = '';
