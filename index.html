@@ -811,19 +811,25 @@
 
   function showResult() {
     finished = true; hideNote();
-    var pct = Math.round((score/QUIZ_SIZE)*100);
+    cumulativeCorrect += score;
+    cumulativeAsked += pool.length;
+    var pct = Math.round((score/pool.length)*100);
     $('qCard').style.display = 'none'; $('options').style.display = 'none';
-    $('progressBar').style.width = '100%'; $('progressLabel').textContent = QUIZ_SIZE+' / '+QUIZ_SIZE;
+    var overallDone = Math.min(cumulativeAsked, questions.length);
+    $('progressBar').style.width = Math.round((overallDone/questions.length)*100)+'%';
+    $('progressLabel').textContent = overallDone+' / '+questions.length;
     var emoji = pct>=80 ? '🏆' : pct>=60 ? '👍' : '📚';
     var label = pct>=80 ? 'Excellent résultat !' : pct>=60 ? 'Bon résultat !' : 'Continue à pratiquer';
-    $('resultScore').textContent = emoji+'  '+score+' / '+QUIZ_SIZE;
-    $('resultLabel').textContent = prefix()+label;
-    $('resultNote').textContent = greeting()+'';
+    $('resultScore').textContent = emoji+'  '+score+' / '+pool.length;
+    $('resultLabel').textContent = prefix()+'Série '+seriesCount+' · '+label;
+    var rem2 = remainingQueue.length;
+    $('resultNote').textContent = rem2 > 0
+      ? greeting()+'Cumulatif : '+cumulativeCorrect+' / '+cumulativeAsked+'. Il reste '+rem2+' question'+(rem2>1?'s':'')+' avant d\'avoir tout vu.'
+      : greeting()+'Cumulatif final : '+cumulativeCorrect+' / '+cumulativeAsked+'. Tu as vu toute la banque.';
     $('resultScreen').classList.add('show');
     setTimeout(function() { $('resultBar').style.width = pct+'%'; }, 100);
     $('nextBtn').textContent = '🔄 Recommencer depuis le début';
     $('nextBtn').className = 'btn primary visible';
-    var rem2 = remainingQueue.length;
     if (rem2 > 0) {
       $('moreBtn').textContent = rem2 >= QUIZ_SIZE ? '10 autres questions →' : 'Dernières '+rem2+' questions →';
       $('moreBtn').className = 'btn secondary visible';
